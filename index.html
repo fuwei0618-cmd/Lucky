@@ -386,6 +386,7 @@ html,body{background:var(--bg) var(--grain)}
 <div id="lbRoot"></div>
 <div id="toastRoot"></div>
 
+<script src="budget.js"></script>
 <script>
 (function(){
 "use strict";
@@ -976,6 +977,7 @@ function renderBudget(){
     (costs.length?'<div class="card">'+costs.slice(0,30).map(c=>'<button class="costrow" data-cost="'+esc(c.id)+'"><span class="d">'+fmtDate(c.date)+'</span><span class="grow">'+esc(c.cat||"")+(c.note?'・'+esc(c.note):'')+'</span><b>'+money(+c.amount||0)+'</b></button>').join("")+'</div>':'<div class="card empty"><p>按右下角 ＋ 記一筆。接回家三個月後，就知道 Lucky 真正的開銷。</p></div>'));
   const pct=Math.min(100,fund/target*100);
   h+=sec("Lucky 急用金",'<div class="card"><div class="row" style="align-items:baseline"><div class="grow"><b style="font-size:20px">'+money(fund)+'</b> <span class="small muted">／ 目標 '+money(target)+'</span></div><button class="ghost" data-fund="1">存入</button></div><div class="meter" style="margin-top:8px"><i style="width:'+pct+'%"></i></div><div class="hint" style="margin-top:6px">每月存 1,000～2,000 元慢慢存滿。保險不夠賠的部分，從這裡出。</div></div>');
+  if(window.LUCKY_BUDGET){const U={d:"每天",w:"每週",m:"每月",y:"每年"};h+=sec("放進 Origina 總覽的估算",tbl(["項目","錢","時間"],LUCKY_BUDGET.map(x=>[esc(x.n),x.m?U[x.mu]+" "+money(x.m):"—",x.h?U[x.hu]+" "+x.h+" 小時":"—"]))+'<div class="hint">總覽「跟在你身邊」那一欄讀的就是這幾個數字。要改請跟 Claude 說。</div>');}
   h+=sec("一次性（第一年）",tbl(["項目","大約金額"],[["小狗","23,000～38,000"],["用品：圍欄、網格尿盆、外出包、床、碗、胸背帶、梳子、指甲剪、酵素清潔劑、玩具","5,000～10,000"],["空氣清淨機（房間沒通風）","3,000～6,000"],["自動餵食器","約 3,000"],["結紮（約 6 個月大）","1,500～3,200"],["幼幼班（犬研室，6 堂）","9,000"],["<b>合計</b>","<b>約 4.5 萬～6.9 萬</b>"]]));
   h+=sec("每月",tbl(["項目","大約金額"],[["飼料","500～1,000"],["尿墊","300～600"],["零食（訓練會用很多）","300"],["驅蟲＋心絲蟲預防","400～1,100"],["美容（平均到每月）","約 1,000"],["<b>合計</b>","<b>約 2,500～4,000</b>"]]));
   h+=sec("每年",tbl(["項目","大約金額"],[["疫苗（多合一＋狂犬病）","3,200～4,600"],["健康檢查","1,000～3,000"],["寵物保險","3,800～6,700"],["基礎班（視情況）","9,000"],["<b>合計（不含基礎班）</b>","<b>約 8,000～14,000</b>"]]));
