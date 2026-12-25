@@ -288,6 +288,26 @@ ul.plain li{margin:4px 0}
 .costrow b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .ctag{font-size:11px;color:var(--muted);background:var(--sunk);border-radius:4px;padding:0 6px;white-space:nowrap}
 .due{background:var(--tan);color:#fff;border-radius:var(--r);padding:10px 14px;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.ltl{position:relative;padding:4px 0}
+.ltl-r{display:grid;grid-template-columns:62px 22px 1fr;align-items:start;position:relative;padding-bottom:14px}
+.ltl-r::before{content:"";position:absolute;left:73px;top:18px;bottom:-2px;width:2px;background:color-mix(in srgb,var(--c) 30%,transparent)}
+.ltl-r:last-child::before{display:none}
+.ltl-d{text-align:right;font-weight:700;color:var(--c);font-size:15px;padding-right:2px;line-height:1.2}.ltl-d small{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
+.ltl-r i{width:13px;height:13px;border-radius:50%;border:2px solid var(--c);background:var(--bg,#fff);margin:4px 0 0 4px;box-sizing:border-box;position:relative;z-index:1}
+.ltl-r.past i{background:var(--c)}.ltl-r.past .ltl-t b{color:var(--muted)}
+.ltl-r.big i{width:17px;height:17px;margin:2px 0 0 2px}.ltl-r.big .ltl-t b{font-size:17px}
+.ltl-t b{display:block;font-size:15px;line-height:1.35}.ltl-t span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.ltl-t em{font-style:normal;font-size:11px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:999px;padding:0 7px;margin-right:6px}
+.ttw{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:8px}
+.tt{border-collapse:separate;border-spacing:6px;min-width:640px;width:100%}
+.tt thead th{font-family:var(--f-display);font-size:15px;font-weight:700;padding:6px 4px;text-align:center}.tt thead th small{display:block;font-family:inherit;font-size:11.5px;color:var(--muted);font-weight:400}
+.tt thead th.now small{color:var(--tan-ink);font-weight:700}
+.tt tbody th{font-size:14px;text-align:left;padding:0 6px;white-space:nowrap;color:var(--muted)}
+.tt td{padding:0;vertical-align:stretch;height:1px}.tt td.now{background:color-mix(in srgb,var(--line) 40%,transparent);border-radius:10px}
+.tc{height:100%;box-sizing:border-box;border-radius:10px;padding:9px 8px;font-size:13px;font-weight:600;text-align:center;display:flex;align-items:center;justify-content:center;line-height:1.4}
+.tc.g{background:#E2EAD9;color:#4E6B45}.tc.y{background:#F4EAD0;color:#7A6230}.tc.p{background:#EEDFE6;color:#7A4560}.tc.b{background:#DDE6EE;color:#3F5A72}
+.tc.star{outline:2px solid #C9A04A;outline-offset:-2px}
+.tt td.now .tc{outline:2px solid var(--ink);outline-offset:-2px}
 .fy{display:flex;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .fy:last-child{border-bottom:0}
 .fy .when{min-width:84px;font-family:var(--f-mark);font-size:16px;line-height:1.15}
@@ -946,7 +966,7 @@ function money(n){return "NT$ "+Math.round(n).toLocaleString("zh-TW");}
 function addMonths(s,n){const [y,m,d]=s.split("-").map(Number);const dt=new Date(y,m-1+n,Math.min(d,28));return dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate());}
 function ym(s){const [y,m]=s.split("-");return y+" 年 "+Number(m)+" 月";}
 function arrived(){const p=S.profile||{};return !!(p.homeDate&&p.homeDate<=today());}
-function luckyBirth(){const p=S.profile||{};if(p.birthday)return {d:p.birthday,est:false};const home=p.homeDate||"2027-04-01";return {d:addMonths(home,-2),est:true};}
+function luckyBirth(){const p=S.profile||{};if(p.birthday)return {d:p.birthday,est:false};const home=p.homeDate||HOME_DAY();return {d:addMonths(home,-2),est:true};}
 function ageMonths(){const b=luckyBirth().d;const [y1,m1,d1]=b.split("-").map(Number);const [y2,m2,d2]=today().split("-").map(Number);return (y2-y1)*12+(m2-m1)-(d2<d1?1:0);}
 
 /* synced data: plan/state, cal/state, budget/state, foster/state, health/weights */
@@ -1036,7 +1056,19 @@ const OLD_BNOTES=["特寵業繁字第 A1070161 號，曾評鑑 108 年甲等、1
 const ASK_BREEDER=["請問你們的特寵業字號是多少？我想先上農業部網站確認。","我想 6 月中接小狗（大約 4 月中出生），那時候會有約克夏嗎？","這一胎的狗爸狗媽各幾公斤？參觀時看得到牠們嗎？","接回家時會附書面健康保證（買賣契約）、疫苗手冊和晶片轉讓嗎？保證多久、包含哪些病？","價格大概多少？"];
 const PARENT_POINTS=["我不在時 Lucky 待隔壁房間的外出區，晚上回我房間睡","柴犬和 Lucky 不會單獨碰面，我會顧好門","貓咪和 Lucky 先分開，等 Lucky 長大再慢慢認識","費用都由我自己負責","不能餵的食物（尤其葡萄、巧克力、骨頭）","想請你們當 Lucky 的乾爸乾媽，我出遠門時幫忙照顧"];
 const BUY_LIST=["圍欄（隔壁房間的外出區）","防水墊（我房間睡窩底下）","網格尿盆和尿墊","外出背包（騎機車要固定得住）","狗床或軟墊、Lucky 專用毯子","碗兩個（水、飯）","胸背帶和牽繩（不用項圈）","排梳、軟毛梳、指甲剪","寵物酵素清潔劑","可以咬的玩具、小型犬潔牙骨","自動餵食器（約 3,000 元，有鏡頭更安心）","空氣清淨機，活性碳濾網（3,000～6,000 元）","幼犬飼料（跟犬舍同一款）","寵物濕紙巾（無酒精、無香精）、狗用洗毛精","料理秤（秤飼料公克數）"];
+/* 12/25：跟正顎手冊一樣的直線時間表 */
+function lkTL(rows){rows=rows.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);let lastY="";const td=today();
+  return '<div class="ltl">'+rows.map(x=>{const y=x.d.slice(0,4),day=x.d.length>7;const lab=Number(x.d.slice(5,7))+(day?"/"+Number(x.d.slice(8,10)):" 月");const yr=y!==lastY?'<small>'+y+'</small>':'';lastY=y;
+    const past=x.past!=null?x.past:(day?x.d<td:x.d<td.slice(0,7));
+    return '<div class="ltl-r'+(past?' past':'')+(x.big?' big':'')+'" style="--c:'+(x.c||"#C9705A")+'"><div class="ltl-d">'+lab+yr+'</div><i></i><div class="ltl-t"><b>'+esc(x.t)+'</b>'+(x.s||x.tag?'<span>'+(x.tag?'<em>'+esc(x.tag)+'</em>':'')+esc(x.s||"")+'</span>':'')+'</div></div>';}).join("")+'</div>';}
+function whenRows(){const B=lbBoard(),b=luckyBirth();const TR={};LB_TRACKS.forEach(t=>TR[t[0]]={n:t[1],c:t[3]});
+  const R=B.items.map(x=>{const m=x.n.match(/^([^：]+)：(.+)$/);return {d:x.m,t:m?m[1]:x.n,s:m?m[2]:"",tag:TR[x.t].n,c:TR[x.t].c,past:!!x.done};});
+  R.push({d:HOME_DAY(),t:"🐶 Lucky 回家",s:"8 週大左右；帶去獸醫做第一次健康檢查、摸膝蓋",c:"#D9A23A",big:1});
+  [["2027-01-17","術後一個月回診","可以騎車"],["2027-01-29","6～8 週回診","骨頭癒合、問咬合板"],["2027-03-18","術後 3 個月","重訓、唱歌慢慢恢復"]].forEach(([d,t,x])=>R.push({d,t,s:x,tag:"正顎",c:"#86B3B3"}));
+  FIRST_YEAR.slice(1).forEach(([mo,t])=>{const d=addMonths(b.d,mo).slice(0,7);R.push({d,t:t.split(/[：，；]/)[0],s:t.replace(/^[^：，；]*[：，；]?/,""),tag:mo+" 個月",c:"#6E8B5E"});});
+  return R;}
 function renderWhen(){let h=backMore();h+=sec("什麼時候回家",renderBoard()+'<div class="hint">已決定：買小狗、從小養；一定親自去犬舍看；前兩個月中午回家餵牠。我不在時待隔壁房間的外出區，我房間只放睡窩。</div>');
+  h+=sec("重要日期",lkTL(whenRows())+'<div class="hint">上面拖拉板改了，這裡跟著變；回家後的日期照回家月份估。錢排在日晷。</div>');
   return h;}
 /* ---------- 12/25 挑狗：犬舍比較、小狗比較 ---------- */
 const BC=[["lic","合法許可，字號查過、還在效期內"],["breed","繁殖業（字號有「繁」）"],["visit","可以去參觀環境"],["par","看得到狗爸狗媽"],["wt","狗爸媽都在 2～3 公斤"],["guar","有書面健康保證"],["vac","疫苗、晶片、登記"],["time","6 月中有 8 週大的小狗"],["clean","環境乾淨沒異味、小狗眼睛亮有活力"]];
@@ -1211,8 +1243,8 @@ function renderCal(){
     for(const f of FREQS){const ts=CAL.filter(t=>t.f===f[0]);const n=ts.filter(isDone).length;h+=sec(f[2],'<div class="card">'+ts.map(t=>calRow(t,true)).join("")+'</div>','<span class="small muted">'+n+' / '+ts.length+'</span>');}
   }
   const b=luckyBirth();const age=ageMonths();
-  h+=sec("第一年的特別行程",'<div class="card">'+FIRST_YEAR.map(([mo,t])=>{const d=addMonths(b.d,mo);const past=arrived()&&age>=mo;return '<div class="fy'+(past?' past':'')+'"><span class="when">'+mo+' 個月<br><small>'+(b.est?'約 ':'')+ym(d)+'</small></span><span class="grow">'+t+'</span></div>';}).join("")+'</div>'+
-    '<div class="hint">'+(b.est?"日期是照預計 2027 年 4 月、2 個月大到家估算的；在「Lucky 資料」填上生日就會變準。":"日期照 Lucky 的生日算。")+'</div>');
+  h+=sec("第一年的特別行程",lkTL(FIRST_YEAR.map(([mo,t])=>({d:addMonths(b.d,mo),t:t.split(/[：，；]/)[0],s:t.includes("：")||t.includes("，")||t.includes("；")?t.replace(/^[^：，；]*[：，；]/,""):"",tag:mo+" 個月",c:"#D9A23A",past:arrived()&&age>=mo})))+
+    '<div class="hint">'+(b.est?"日期照「什麼時候回家」的 "+ym(HOME_DAY())+"、2 個月大到家估的；填上生日就會變準。":"日期照 Lucky 的生日算。")+'</div>');
   return h;
 }
 
@@ -1382,7 +1414,10 @@ const EXTRA_SKILLS=["看我","不可以撿","在旁邊走","乖乖待在外出�
 function renderTrainPlan(){
   const age=arrived()?ageMonths():-1;
   let h='<section class="sec"><h2>訓練</h2><div class="notice">每天三次、每次三分鐘左右就好。上一個階段的項目不會丟掉，變成每天順便複習。</div></section>';
-  h+=sec("整合時間表",TRAIN_STAGES.map(s=>{const now=age>=s.a&&age<s.b;return '<div class="stage'+(now?' now':'')+'"><div class="stage-h"><b>'+s.name+'</b><span>'+s.when+(now?'・現在':'')+'</span></div><dl class="kv"><dt>基本</dt><dd>'+s.basic+'</dd><dt>外出</dt><dd>'+s.out+'</dd><dt>進階</dt><dd>'+s.adv+'</dd><dt>課程</dt><dd>'+s.cls+'</dd></dl></div>';}).join("")+(age<0?'<div class="hint">月份是照 4 月接回家估的；到家後會自動標出現在的階段。</div>':''));
+  {const bb=luckyBirth(),cur=TRAIN_STAGES.findIndex(st=>age>=st.a&&age<st.b);const wh=st=>{const f=addMonths(bb.d,st.a);return st.b>99?Number(f.slice(5,7))+" 月起":(st.b-st.a<2?Number(f.slice(5,7))+" 月":Number(f.slice(5,7))+"～"+Number(addMonths(bb.d,st.b-1).slice(5,7))+" 月");};
+   const RW=[["basic","基本","g"],["out","外出","y"],["adv","進階","p"],["cls","課程","b"]];
+   h+=sec("訓練時間表",'<div class="ttw"><table class="tt"><thead><tr><th></th>'+TRAIN_STAGES.map((st,i)=>'<th class="'+(i===cur?'now':'')+'">'+st.name+'<small>'+wh(st)+(i===cur?'・現在':'')+'</small></th>').join("")+'</tr></thead><tbody>'+
+     RW.map(([k,n,c])=>'<tr><th>'+n+'</th>'+TRAIN_STAGES.map((st,i)=>'<td class="'+(i===cur?'now':'')+'"><div class="tc '+c+(k==="cls"&&/班/.test(st[k])&&!/不順/.test(st[k])?' star':'')+'">'+(k==="cls"&&/班/.test(st[k])&&!/不順/.test(st[k])?'★ ':'')+st[k]+'</div></td>').join("")+'</tr>').join("")+'</tbody></table></div>'+(age<0?'<div class="hint">月份照 '+ym(HOME_DAY())+' 接回家估的；到家後會自動框出現在的階段。</div>':''));}
   h+=sec("五件最重要的事",'<div class="prio">'+FIVE.map(([n,w,how,avoid],i)=>'<details'+(i===0?' open':'')+'><summary>'+n+'</summary><p class="small muted">從'+w+'開始</p><p><b>怎麼練：</b>'+how+'</p><p><b>要避免：</b>'+avoid+'</p></details>').join("")+'</div>');
   h+=sec("外出好控制",tbl(["技能","用在哪裡"],OUTSIDE.map(([a,b])=>['<b>'+a+'</b>',b])));
   h+=sec("更進階的",tbl(["技能","用在哪裡"],ADVANCED.map(([a,b])=>['<b>'+a+'</b>',b])));
