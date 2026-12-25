@@ -987,16 +987,12 @@ function renderBoard(){
   const B=lbBoard(),M=lbMonths(),now=lbNow();
   let h='<div class="hb-wrap"><div class="hbd" style="--n:'+M.length+'"><div></div>'+M.map(m=>'<div class="hb-m'+(m===B.home?" home":m===now?" now":"")+'">'+Number(m.slice(5))+' 月'+(m.slice(5)==="01"?'<br><small>'+m.slice(0,4)+'</small>':'')+'</div>').join("");
   h+='<div class="hb-l" style="--c:#86B3B3">術後<small>OGS</small></div>'+M.map(m=>'<div class="hb-band">'+esc(LB_OGS[m]||"")+'</div>').join("");
-  const sp=M.map(lbSpend);if(sp.some(v=>v!=null))h+='<div class="hb-l" style="--c:#7A3238">已排開銷<small>總覽</small></div>'+sp.map(v=>'<div class="hb-band money">'+(v?"−"+Math.round(v).toLocaleString("zh-TW"):"")+'</div>').join("");
-  if(window.LUCKY_BUDGET){const LB=window.LUCKY_BUDGET,g=id=>(LB.find(x=>x.id===id)||{}).m||0;
-    h+='<div class="hb-l" style="--c:#B5546F">Lucky 開銷<small>預算</small></div>'+M.map(m=>{if(m<B.home)return '<div class="hb-band money"></div>';
-      const first=m===B.home,t=g("month")+(first?g("once")+g("year"):0);
-      return '<div class="hb-band money" title="'+(first?'一次性 '+g("once").toLocaleString("zh-TW")+'＋每年 '+g("year").toLocaleString("zh-TW")+'＋每月 '+g("month").toLocaleString("zh-TW"):'每月')+'">−'+t.toLocaleString("zh-TW")+(first?'<br><small style="font-weight:400">彈性另計 −'+g("flex").toLocaleString("zh-TW")+'</small>':'')+'</div>';}).join("");}
   h+='<div class="hb-l" style="--c:#D9A23A">🐶 接回家<small>拖這塊</small></div>'+M.map(m=>'<div class="hb-c'+(m===B.home?" home":"")+'" data-lbc="home|'+m+'">'+(m===B.home?'<button class="hb-home" data-lbh>🐶 Lucky 回家</button>':'')+'</div>').join("");
   LB_TRACKS.forEach(([k,n,sub,c])=>{h+='<div class="hb-l" style="--c:'+c+'">'+n+'<small>'+sub+'</small></div>'+M.map(m=>'<div class="hb-c'+(m===B.home?" home":"")+'" data-lbc="'+k+'|'+m+'">'+B.items.filter(x=>x.t===k&&x.m===m).map(x=>'<button class="hb-b'+(x.done?" done":"")+(!x.done&&x.m>B.home?" late":"")+'" style="--c:'+c+'" data-lbi="'+x.id+'">'+esc(x.n)+'</button>').join("")+'</div>').join("");});
   h+='</div></div>';
   const before=B.items.filter(x=>x.m<=B.home),done=before.filter(x=>x.done).length,late=B.items.filter(x=>!x.done&&x.m>B.home&&x.t!=="gear");
   h+='<div class="hb-sum">接回家：<b>'+ym(B.home+"-01")+'</b>　回家前要完成的：<b>'+done+' / '+before.length+'</b>'+(late.length?'　<span class="bad">排在回家之後：'+late.map(x=>esc(x.n)).join("、")+'</span>':'')+'</div>';
+  h+='<div class="hint">錢排在日晷：<a href="../Entry/overview/?mv=1" style="color:inherit">看 Lucky 的錢排在哪 ›</a>（沒自己拖過的，會跟著這裡的回家月份）</div>';
   h+='<div class="hint">按住一塊（電腦直接拖）移到別的月份；點一下可以改、打勾。<button class="link-btn small" data-lbs="-1">‹ 早一點</button><button class="link-btn small" data-lbs="1">晚一點 ›</button></div>';
   return h;}
 async function lbSave(patch){const w=document.querySelector(".hb-wrap"),sl=w?w.scrollLeft:0;S.plan={...(S.plan||{}),...patch};render();const w2=document.querySelector(".hb-wrap");if(w2)w2.scrollLeft=sl;await saveDoc("plan/state",patch);}
@@ -1033,9 +1029,10 @@ function renderMore(){
 
 /* ---------- 到家準備 ---------- */
 const DEFAULT_BREEDERS=[
- {name:"亨佑犬舍（新北）",url:"https://hengyou.com.tw/pics-list-1.html",dist:"新北",chk:{breed:true},red:{tea:true},note:"特寵業繁字第 A1070161 號，曾評鑑 108 年甲等、105 年優等。網頁寫許可證效期到 2027/1/28，6 月接狗前要確認換證了沒。網站一直強調「茶杯型」，要說清楚要正常體型。（Gemini 查的，自己再確認）"},
- {name:"哈柔寵物犬舍（台中）",dist:"約 112 公里",note:"台中北區五權路 128 號，每天 13:00–21:00。綜合型寵物店（約克夏、貴賓、博美、比熊），可能看不到狗爸狗媽。字號、種犬體重、健康保證都要問。（Gemini 查的）"},
- {name:"源憶嘉義犬舍（嘉義）",dist:"嘉義，很遠",note:"自稱 30 多年培育小型犬、自營自售。網頁沒寫字號，要先要來查。沒看到茶杯行銷。（Gemini 查的）"}];
+ {name:"亨佑犬舍（新北）",url:"https://hengyou.com.tw",dist:"新北",chk:{breed:true},red:{tea:true},note:"特寵業繁字第 A1070161 號，曾評鑑 108 年甲等、105 年優等。網頁寫許可證效期到 2027/1/28，6 月接狗前要確認換證了沒。網站一直強調「茶杯型」，要說清楚要正常體型。"},
+ {name:"哈柔寵物犬舍（台中）",url:"https://hello-pet-kennel.com.tw/products-8.html",dist:"約 112 公里",note:"台中西區五權路 128 號 1 樓，門口可停車。網站寫「特寵業字第 S1100005 號」，沒有「繁」字，比較像買賣業（店面），可能看不到狗爸狗媽，要問。"},
+ {name:"源憶嘉義犬舍（嘉義）",url:"https://meowin.com.tw/products/index.php?group_id=1578",dist:"嘉義朴子，很遠",chk:{breed:true},note:"跟「綿喵貓舍」同一家。犬舍有「特寵繁字第 J1070064 號」（繁殖），門市另有特寵業字 J1150107 號。門市在嘉義縣朴子市，要先預約。自稱 30 多年培育小型犬，沒看到茶杯行銷。"}];
+const OLD_BNOTES=["特寵業繁字第 A1070161 號，曾評鑑 108 年甲等、105 年優等。網頁寫許可證效期到 2027/1/28，6 月接狗前要確認換證了沒。網站一直強調「茶杯型」，要說清楚要正常體型。（Gemini 查的，自己再確認）", "台中北區五權路 128 號，每天 13:00–21:00。綜合型寵物店（約克夏、貴賓、博美、比熊），可能看不到狗爸狗媽。字號、種犬體重、健康保證都要問。（Gemini 查的）", "自稱 30 多年培育小型犬、自營自售。網頁沒寫字號，要先要來查。沒看到茶杯行銷。（Gemini 查的）"];
 const ASK_BREEDER=["請問你們的特寵業字號是多少？我想先上農業部網站確認。","我想 6 月中接小狗（大約 4 月中出生），那時候會有約克夏嗎？","這一胎的狗爸狗媽各幾公斤？參觀時看得到牠們嗎？","接回家時會附書面健康保證（買賣契約）、疫苗手冊和晶片轉讓嗎？保證多久、包含哪些病？","價格大概多少？"];
 const PARENT_POINTS=["我不在時 Lucky 待隔壁房間的外出區，晚上回我房間睡","柴犬和 Lucky 不會單獨碰面，我會顧好門","貓咪和 Lucky 先分開，等 Lucky 長大再慢慢認識","費用都由我自己負責","不能餵的食物（尤其葡萄、巧克力、骨頭）","想請你們當 Lucky 的乾爸乾媽，我出遠門時幫忙照顧"];
 const BUY_LIST=["圍欄（隔壁房間的外出區）","防水墊（我房間睡窩底下）","網格尿盆和尿墊","外出背包（騎機車要固定得住）","狗床或軟墊、Lucky 專用毯子","碗兩個（水、飯）","胸背帶和牽繩（不用項圈）","排梳、軟毛梳、指甲剪","寵物酵素清潔劑","可以咬的玩具、小型犬潔牙骨","自動餵食器（約 3,000 元，有鏡頭更安心）","空氣清淨機，活性碳濾網（3,000～6,000 元）","幼犬飼料（跟犬舍同一款）","寵物濕紙巾（無酒精、無香精）、狗用洗毛精","料理秤（秤飼料公克數）"];
@@ -1049,7 +1046,7 @@ const HOME_DAY=()=>{const m=(S.plan&&S.plan.homeMonth)||"2027-06";return m==="20
 function addDays(d,n){const [y,m,dd]=d.split("-").map(Number);const t=new Date(y,m-1,dd+n);return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());}
 function dayDiff(a,b){const f=x=>{const [y,m,d]=x.split("-").map(Number);return Date.UTC(y,m-1,d);};return Math.round((f(b)-f(a))/864e5);}
 async function pkSave(patch){S.plan={...(S.plan||{}),...patch};render();await saveDoc("plan/state",patch);}
-function breederList(){const P=S.plan||{};const L=(P.breeders&&P.breeders.length?P.breeders:[]).map(x=>({...x}));DEFAULT_BREEDERS.forEach(d=>{const ex=L.find(x=>x.name===d.name);if(!ex)L.push({...d});else{for(const k of ["dist","chk","red"])if(ex[k]==null)ex[k]=d[k];}});return L;}
+function breederList(){const P=S.plan||{};const L=(P.breeders&&P.breeders.length?P.breeders:[]).map(x=>({...x}));DEFAULT_BREEDERS.forEach(d=>{const ex=L.find(x=>x.name===d.name);if(!ex)L.push({...d});else{for(const k of ["dist","chk","red","url"])if(ex[k]==null||ex[k]==="")ex[k]=d[k];if(/pics-list-1/.test(ex.url||""))ex.url=d.url;if(OLD_BNOTES.includes(ex.note))ex.note=d.note;if(d.chk&&d.chk.breed){ex.chk={...(ex.chk||{})};if(ex.chk.breed==null)ex.chk.breed=true;}}});return L;}
 function renderPick(){
   const P=S.plan||{};const breeders=breederList(),pups=P.pups||[];
   let h=backMore();
