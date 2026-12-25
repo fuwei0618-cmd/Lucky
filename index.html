@@ -961,7 +961,7 @@ const LB_OGS={"2026-12":"術後 1 個月：休息","2027-01":"1/18 起可以騎�
 const lbAdd=(m,n)=>{let [y,mo]=m.split("-").map(Number);mo+=n;while(mo>12){mo-=12;y++;}while(mo<1){mo+=12;y--;}return y+"-"+pad(mo);};
 const lbNow=()=>today().slice(0,7);
 const LB_REN={"2 月回診後：物理治療評估":"看脊椎門診，醫生決定要不要照核磁共振","3/18 檢查點：腰還痛就做核磁共振":"🚦 看結果選路：肌肉姿勢／椎間盤關節／神經壓迫"};
-function lbBoard(){const P=S.plan||{};let items=(P.board||LB_SEED).map(x=>LB_REN[x.n]?{...x,n:LB_REN[x.n]}:x);if(P.board&&!P.board.some(x=>x.id==="green5"))items=P.board.concat([LB_SEED.find(x=>x.id==="green5")]);return {items,home:P.homeMonth||"2027-07"};}
+function lbBoard(){const P=S.plan||{};let items=(P.board||LB_SEED).map(x=>LB_REN[x.n]?{...x,n:LB_REN[x.n]}:x);if(P.board&&!P.board.some(x=>x.id==="green5"))items=P.board.concat([LB_SEED.find(x=>x.id==="green5")]);return {items,home:P.homeMonth||"2027-06"};}
 function lbMonths(){const s=lbAdd(lbNow(),S.lbOff||0);return Array.from({length:9},(_,i)=>lbAdd(s,i));}
 /* 總覽已經排進月份的開銷（同一個網址底下，直接讀） */
 function lbSpend(m){try{const D=JSON.parse(localStorage.getItem("origina.overview")||"null");if(!D||!D.mon)return null;let t=0;
