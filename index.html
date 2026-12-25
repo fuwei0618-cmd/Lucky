@@ -351,6 +351,26 @@ html,body{background:var(--bg) var(--grain)}
   .scrim{align-items:center}
   .sheet{border-radius:10px;max-height:86%}
 }
+
+/* 12/25：什麼時候回家（拖拉板）。橫＝月份（上面 OGS 術後階段、總覽已排的開銷），直＝準備的幾條軌道，「接回家」那塊也能拖 */
+.hb-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px 4px}
+.hbd{display:grid;grid-template-columns:78px repeat(var(--n),minmax(92px,1fr));gap:3px;min-width:calc(80px + var(--n)*95px);font-size:12px}
+.hb-m{text-align:center;padding:5px 2px;border-radius:8px 8px 0 0;background:#EFE9DF;font-weight:700}
+.hb-m.now{background:#3A2F27;color:#FFFCF6}
+.hb-m.home{background:#D9A23A;color:#fff}
+.hb-band{font-size:10.5px;line-height:1.35;padding:4px 5px;border-radius:0 0 6px 6px;background:#EAF0DF;color:#3E5320;min-height:30px}
+.hb-band.money{background:#F6E9E4;color:#7A3238;text-align:right;border-radius:6px;font-weight:600}
+.hb-l{font-weight:700;padding:4px 5px;border-left:3px solid var(--c,#999);display:flex;flex-direction:column;justify-content:center;line-height:1.25}
+.hb-l small{font-weight:400;font-size:10px;color:#8A7B6C}
+.hb-c{background:#FFFCF6;border:1px solid #E6DCCD;border-radius:8px;padding:2px;min-height:40px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.hb-c.home{background:#FFF4DE;border-color:#D9A23A}
+.hb-c.over{outline:2px dashed #3A2F27;outline-offset:-2px}
+.hb-b{border:0;text-align:left;border-radius:6px;padding:3px 5px;font:inherit;font-size:11.5px;line-height:1.3;background:color-mix(in srgb,var(--c) 12%,#FFFCF6);border-left:3px solid var(--c);color:#3A2F27;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.hb-b.done{opacity:.5;text-decoration:line-through}
+.hb-b.late{box-shadow:inset 0 0 0 1.5px #C0392B}
+.hb-home{border:0;border-radius:8px;background:#D9A23A;color:#fff;font:inherit;font-weight:700;font-size:13px;padding:8px 4px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.hb-sum{margin-top:8px;font-size:13px;line-height:1.6}
+.hb-sum b{color:#3A2F27}.hb-sum .bad{color:#C0392B}
 </style>
 </head>
 <body>
@@ -927,6 +947,62 @@ async function togglePcheck(k,on){
   await saveDoc("plan/state",{checks});
 }
 
+
+/* ---------- 12/25 什麼時候回家：拖拉板 ---------- */
+const LB_TRACKS=[["body","身體","腰、關節、回診","#B5546F"],["space","空間","隔壁房間、我房間","#5E8C8A"],["money","錢","卡費、接狗的錢","#A88A5C"],["family","家人","媽媽、爸爸、Lulu","#8C93A8"],["pick","挑狗","犬舍","#D9A23A"],["gear","用品・訓練","買東西、上課","#6E8B5E"]];
+const LB_SEED=[["body","3 月回診：問能不能抱小狗、彎腰、被撲到","2027-03"],["body","腰可以抱狗、每天散步 20 分鐘","2027-05"],
+ ["space","隔壁房間：外出區（圍欄＋睡窩＋網格尿盆）","2027-05"],["space","跟 Lulu 錯開：動線、門關好","2027-05"],["space","我房間：睡窩＋防水墊（只睡覺）","2027-06"],
+ ["money","華南 6 期繳完","2027-06"],["money","存好一次性的錢","2027-06"],
+ ["family","跟媽媽講好：白天幫忙、我回不去時帶牠尿尿","2027-04"],["family","跟爸爸說","2027-05"],
+ ["pick","慢慢看犬舍，只看不決定","2027-02"],["pick","去犬舍看、問什麼時候有小狗","2027-04"],["pick","訂狗","2027-06"],
+ ["gear","買用品","2027-06"],["gear","幼犬社會化、幼幼班","2027-08"]].map(([t,n,m],i)=>({id:"s"+i,t,n,m}));
+const LB_OGS={"2026-12":"術後 1 個月：休息","2027-01":"1/18 起可以騎車、輕度活動","2027-02":"2/6 春節：不接狗・回診後極輕量運動","2027-03":"3/18 起慢慢恢復","2027-04":"3 個月以後","2027-05":"","2027-06":"術後半年","2027-07":"","2027-08":"","2027-09":""};
+const lbAdd=(m,n)=>{let [y,mo]=m.split("-").map(Number);mo+=n;while(mo>12){mo-=12;y++;}while(mo<1){mo+=12;y--;}return y+"-"+pad(mo);};
+const lbNow=()=>today().slice(0,7);
+function lbBoard(){const P=S.plan||{};return {items:P.board||LB_SEED,home:P.homeMonth||"2027-07"};}
+function lbMonths(){const s=lbAdd(lbNow(),S.lbOff||0);return Array.from({length:9},(_,i)=>lbAdd(s,i));}
+/* 總覽已經排進月份的開銷（同一個網址底下，直接讀） */
+function lbSpend(m){try{const D=JSON.parse(localStorage.getItem("origina.overview")||"null");if(!D||!D.mon)return null;let t=0;
+  (D.items||[]).forEach(x=>{const r=D.mon[x.id];if(!r||!r.f||x.k||x.io==="in"||!(+x.m))return;const to=r.t||r.f;if(m<r.f||m>to)return;const v=+x.m;t+=x.mu==="m"?v:x.mu==="y"?(to!==r.f?v/12:v):x.mu==="w"?v*365/12/7:v*365/12;});return t;}catch(e){return null;}}
+function renderBoard(){
+  const B=lbBoard(),M=lbMonths(),now=lbNow();
+  let h='<div class="hb-wrap"><div class="hbd" style="--n:'+M.length+'"><div></div>'+M.map(m=>'<div class="hb-m'+(m===B.home?" home":m===now?" now":"")+'">'+Number(m.slice(5))+' 月'+(m.slice(5)==="01"?'<br><small>'+m.slice(0,4)+'</small>':'')+'</div>').join("");
+  h+='<div class="hb-l" style="--c:#86B3B3">術後<small>OGS</small></div>'+M.map(m=>'<div class="hb-band">'+esc(LB_OGS[m]||"")+'</div>').join("");
+  const sp=M.map(lbSpend);if(sp.some(v=>v!=null))h+='<div class="hb-l" style="--c:#7A3238">已排開銷<small>總覽</small></div>'+sp.map(v=>'<div class="hb-band money">'+(v?"−"+Math.round(v).toLocaleString("zh-TW"):"")+'</div>').join("");
+  h+='<div class="hb-l" style="--c:#D9A23A">🐶 接回家<small>拖這塊</small></div>'+M.map(m=>'<div class="hb-c'+(m===B.home?" home":"")+'" data-lbc="home|'+m+'">'+(m===B.home?'<button class="hb-home" data-lbh>🐶 Lucky 回家</button>':'')+'</div>').join("");
+  LB_TRACKS.forEach(([k,n,sub,c])=>{h+='<div class="hb-l" style="--c:'+c+'">'+n+'<small>'+sub+'</small></div>'+M.map(m=>'<div class="hb-c'+(m===B.home?" home":"")+'" data-lbc="'+k+'|'+m+'">'+B.items.filter(x=>x.t===k&&x.m===m).map(x=>'<button class="hb-b'+(x.done?" done":"")+(!x.done&&x.m>B.home?" late":"")+'" style="--c:'+c+'" data-lbi="'+x.id+'">'+esc(x.n)+'</button>').join("")+'</div>').join("");});
+  h+='</div></div>';
+  const before=B.items.filter(x=>x.m<=B.home),done=before.filter(x=>x.done).length,late=B.items.filter(x=>!x.done&&x.m>B.home&&x.t!=="gear");
+  h+='<div class="hb-sum">接回家：<b>'+ym(B.home+"-01")+'</b>　回家前要完成的：<b>'+done+' / '+before.length+'</b>'+(late.length?'　<span class="bad">排在回家之後：'+late.map(x=>esc(x.n)).join("、")+'</span>':'')+'</div>';
+  h+='<div class="hint">按住一塊（電腦直接拖）移到別的月份；點一下可以改、打勾。<button class="link-btn small" data-lbs="-1">‹ 早一點</button><button class="link-btn small" data-lbs="1">晚一點 ›</button></div>';
+  return h;}
+async function lbSave(patch){const w=document.querySelector(".hb-wrap"),sl=w?w.scrollLeft:0;S.plan={...(S.plan||{}),...patch};render();const w2=document.querySelector(".hb-wrap");if(w2)w2.scrollLeft=sl;await saveDoc("plan/state",patch);}
+function lbEdit(id,t,m){const B=lbBoard();const x=id?B.items.find(z=>z.id===id):{id:"b"+Date.now().toString(36),t,n:"",m};
+  openSheet((id?"改這一塊":"加一塊"),'<div class="field"><label for="lbN">要做的事</label><input id="lbN" value="'+esc(x.n)+'"></div>'+
+   '<div class="two"><div class="field"><label for="lbT">放哪一條</label><select id="lbT">'+LB_TRACKS.map(([k,n])=>'<option value="'+k+'"'+(k===x.t?" selected":"")+'>'+n+'</option>').join("")+'</select></div><div class="field"><label for="lbM">月份</label><input id="lbM" type="month" value="'+x.m+'"></div></div>'+
+   '<div class="check'+(x.done?" done":"")+'"><input type="checkbox" id="lbD"'+(x.done?" checked":"")+'><label for="lbD">做完了</label></div>'+
+   '<div class="btn-row">'+(id?'<button class="danger" id="lbX">刪掉</button>':'')+'<button class="primary" id="lbOk">存</button></div>');
+  setTimeout(()=>{const ok=$("#lbOk");if(!ok)return;ok.onclick=()=>{const n=$("#lbN").value.trim();if(!n){$("#lbN").focus();return;}const y={...x,n,t:$("#lbT").value,m:$("#lbM").value||x.m,done:$("#lbD").checked};const L=B.items.filter(z=>z.id!==x.id).concat([y]);closeSheet();lbSave({board:L});};
+    const del=$("#lbX");if(del)del.onclick=()=>{const L=B.items.filter(z=>z.id!==x.id);closeSheet();lbSave({board:L});toast("刪掉了",{label:"復原",fn:()=>lbSave({board:B.items})});};},0);}
+(()=>{let st=null,drag=null,swallow=false,timer=null;
+  const cellAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest("[data-lbc]");};
+  const begin=()=>{if(!st)return;drag=st;const r=st.el.getBoundingClientRect();const g=st.el.cloneNode(true);g.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;pointer-events:none;z-index:90;opacity:.92;transform:rotate(-2deg);box-shadow:0 6px 18px rgba(0,0,0,.2)`;document.body.appendChild(g);drag.g=g;drag.dx=st.x-r.left;drag.dy=st.y-r.top;st.el.style.opacity=".3";};
+  document.addEventListener("pointerdown",e=>{const el=e.target.closest("[data-lbi],[data-lbh]");if(!el)return;st={el,id:el.dataset.lbi||"",home:el.hasAttribute("data-lbh"),x:e.clientX,y:e.clientY,touch:e.pointerType!=="mouse"};if(!st.touch)e.preventDefault();clearTimeout(timer);if(st.touch)timer=setTimeout(begin,260);});
+  document.addEventListener("pointermove",e=>{if(!st)return;if(!drag){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)>8){if(st.touch){clearTimeout(timer);st=null;}else begin();}return;}
+    drag.g.style.left=(e.clientX-drag.dx)+"px";drag.g.style.top=(e.clientY-drag.dy)+"px";document.querySelectorAll("[data-lbc].over").forEach(c=>c.classList.remove("over"));const c=cellAt(e.clientX,e.clientY);if(c)c.classList.add("over");});
+  document.addEventListener("touchmove",e=>{if(drag)e.preventDefault();},{passive:false});
+  const end=e=>{clearTimeout(timer);if(!drag){st=null;return;}const c=cellAt(e.clientX,e.clientY);drag.g.remove();drag.el.style.opacity="";document.querySelectorAll("[data-lbc].over").forEach(c=>c.classList.remove("over"));swallow=true;setTimeout(()=>swallow=false,350);
+    if(c){const [t,m]=c.dataset.lbc.split("|");const B=lbBoard();
+      if(drag.home){if(m!==B.home){lbSave({homeMonth:m});toast("Lucky 回家改到 "+ym(m+"-01"),{label:"復原",fn:()=>lbSave({homeMonth:B.home})});}}
+      else{const x=B.items.find(z=>z.id===drag.id);if(x&&(x.m!==m||(t!=="home"&&x.t!==t))){const L=B.items.map(z=>z.id===x.id?{...z,m,t:t==="home"?z.t:t}:z);lbSave({board:L});toast("「"+x.n+"」移到 "+Number(m.slice(5))+" 月",{label:"復原",fn:()=>lbSave({board:B.items})});}}}
+    drag=null;st=null;};
+  document.addEventListener("pointerup",end);document.addEventListener("pointercancel",e=>{clearTimeout(timer);if(drag)end(e);st=null;});
+  document.addEventListener("click",e=>{if(swallow&&e.target.closest(".hbd")){e.stopPropagation();e.preventDefault();swallow=false;return;}
+    const sh=e.target.closest("[data-lbs]");if(sh){S.lbOff=(S.lbOff||0)+Number(sh.dataset.lbs);render();return;}
+    if(e.target.closest("[data-lbh]"))return;
+    const b=e.target.closest("[data-lbi]");if(b){lbEdit(b.dataset.lbi);return;}
+    const c=e.target.closest("[data-lbc]");if(c){const [t,m]=c.dataset.lbc.split("|");if(t!=="home")lbEdit("",t,m);}},true);})();
+
 /* ---------- 更多 ---------- */
 function renderMore(){
   return sec("更多",'<div class="tiles">'+MORE_TILES.map(t=>'<button class="tile" data-go="'+t.id+'"><b>'+t.name+'</b><span>'+t.sub+'</span></button>').join("")+'</div>');
@@ -935,13 +1011,12 @@ function renderMore(){
 /* ---------- 到家準備 ---------- */
 const DEFAULT_BREEDERS=[{name:"亨佑犬舍（新北）",url:"https://hengyou.com.tw/pics-list-1.html",note:"有特定寵物業繁殖許可（新北市特寵業繁字第 A1070161 號）。網站一直強調「茶杯型」，要說清楚要正常體型、健康的。沒寫地址和健康保證，要直接問。"}];
 const ASK_BREEDER=["我想 3 月底到 4 月接小狗，那時候會有約克夏嗎？大概什麼時候出生？","可以先去犬舍參觀、看狗爸爸狗媽媽嗎？","狗爸媽成年體重大概多少？（兩隻都在 2～3 公斤之間最好）","接走時打過幾劑疫苗？有晶片和寵物登記嗎？","有沒有寫下來的健康保證？保證多久、包含哪些病？","價格大概多少？"];
-const PARENT_POINTS=["狗住我的房間，白天在院子，晚上回房間","柴犬和 Lucky 不會單獨碰面，我會顧好門","院子給貓咪和 Lucky 共用，我會慢慢讓牠們認識","費用都由我自己負責","不能餵的食物（尤其葡萄、巧克力、骨頭）","想請你們當 Lucky 的乾爸乾媽，我出遠門時幫忙照顧"];
-const BUY_LIST=["圍欄（Lucky 在房間的窩）","網格尿盆和尿墊","外出背包（騎機車要固定得住）","狗床或軟墊、Lucky 專用毯子","碗兩個（水、飯）","胸背帶和牽繩（不用項圈）","排梳、軟毛梳、指甲剪","寵物酵素清潔劑","可以咬的玩具、小型犬潔牙骨","自動餵食器（約 3,000 元，有鏡頭更安心）","空氣清淨機，活性碳濾網（3,000～6,000 元）","幼犬飼料（跟犬舍同一款）","寵物濕紙巾（無酒精、無香精）、狗用洗毛精","料理秤（秤飼料公克數）"];
+const PARENT_POINTS=["我不在時 Lucky 待隔壁房間的外出區，晚上回我房間睡","柴犬和 Lucky 不會單獨碰面，我會顧好門","貓咪和 Lucky 先分開，等 Lucky 長大再慢慢認識","費用都由我自己負責","不能餵的食物（尤其葡萄、巧克力、骨頭）","想請你們當 Lucky 的乾爸乾媽，我出遠門時幫忙照顧"];
+const BUY_LIST=["圍欄（隔壁房間的外出區）","防水墊（我房間睡窩底下）","網格尿盆和尿墊","外出背包（騎機車要固定得住）","狗床或軟墊、Lucky 專用毯子","碗兩個（水、飯）","胸背帶和牽繩（不用項圈）","排梳、軟毛梳、指甲剪","寵物酵素清潔劑","可以咬的玩具、小型犬潔牙骨","自動餵食器（約 3,000 元，有鏡頭更安心）","空氣清淨機，活性碳濾網（3,000～6,000 元）","幼犬飼料（跟犬舍同一款）","寵物濕紙巾（無酒精、無香精）、狗用洗毛精","料理秤（秤飼料公克數）"];
 function renderPrep(){
   const P=S.plan||{};const breeders=P.breeders&&P.breeders.length?P.breeders:DEFAULT_BREEDERS;
   let h=backMore();
-  h+=sec("時間表",'<div class="card">'+pcheck("time",["12 月 18 日　手術","12 月底～2 月　專心恢復，慢慢看犬舍、只看不決定","2 月初　春節，不接狗（鞭炮聲會嚇到小狗，犬舍和獸醫院也放假）","過年後　開始行銷工作","3 月回診　問醫生能不能抱小狗、彎腰、被撲到","3 月中～4 月　醫生說可以，就去看狗、接回家"])+'</div>'+
-    '<div class="hint">已決定：買小狗、從小養；一定親自去犬舍看；前兩個月中午回家餵牠。</div>');
+  h+=sec("什麼時候回家",renderBoard()+'<div class="hint">已決定：買小狗、從小養；一定親自去犬舍看；前兩個月中午回家餵牠。我不在時待隔壁房間的外出區，我房間只放睡窩。</div>');
   h+=sec("候選犬舍",breeders.map((b,i)=>'<div class="item"><div class="grow"><h3>'+esc(b.name)+'</h3>'+(b.note?'<div class="small">'+esc(b.note)+'</div>':'')+'</div><div class="btn-row" style="flex-direction:column;align-items:flex-end">'+(/^https:\/\//.test(b.url||"")?'<a class="maplink" href="'+esc(b.url)+'" target="_blank" rel="noopener">網站</a>':'')+'<button class="link-btn small" data-breeder="'+i+'">編輯</button></div></div>').join(""),'<button class="link-btn" data-breeder="new">＋ 新增</button>');
   h+=sec("問犬舍的問題",'<div class="card">'+pcheck("askb",ASK_BREEDER)+'</div><div class="hint">可以直接用 LINE 問。現在先問、先參觀，真的要訂等過年後回診完再決定。</div>');
   h+=sec("挑狗要注意",'<div class="card guide">'+ul(["<b>要小型，但不要「越小越好」：</b>約克夏正常成犬 2～3 公斤。成犬不到 2 公斤的「茶杯」比較容易低血糖、骨折、肝臟出問題。","<b>找合法犬舍：</b>要有特定寵物業許可證，字號可以到農業部的寵物登記管理資訊網查。","<b>至少 8 週大才能離開母狗</b>，這是法律規定。","<b>看得到母狗和環境：</b>母狗健康、環境乾淨，小狗不怕人。","<b>檢查膝蓋：</b>約克夏常見膝蓋骨脫臼，可以請獸醫摸看看。","<b>要有書面保證：</b>疫苗紀錄、晶片登記、傳染病的健康保證期。"])+'</div>');
