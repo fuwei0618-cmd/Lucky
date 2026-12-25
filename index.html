@@ -352,6 +352,16 @@ html,body{background:var(--bg) var(--grain)}
   .sheet{border-radius:10px;max-height:86%}
 }
 
+.pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.pk{display:flex;flex-direction:column;gap:8px}.pk.fav{box-shadow:0 0 0 2px #D9A23A}
+.pk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pk-h h3{margin:0}
+.pk-score{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:#EFE9DF;white-space:nowrap}
+.pk-score.good{background:#E3EEDB;color:#3E5320}.pk-score.bad{background:#F6DEDA;color:#9A2A2A}
+.pk-chips{display:flex;flex-wrap:wrap;gap:5px}
+.pk-c{font:inherit;font-size:12.5px;border:1px solid #E0D6C8;background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;color:#6A5A4C}
+.pk-c.on{background:#E3EEDB;border-color:#B9CFA8;color:#3E5320;font-weight:600}
+.pk-c.red{border-style:dashed}.pk-c.red.on{background:#F6DEDA;border-color:#E2B0A8;color:#9A2A2A}
+.pk-fit{font-size:12.5px;padding:3px 9px;border-radius:8px;background:#F3EEE6;align-self:flex-start}.pk-fit.good{background:#E3EEDB;color:#3E5320}.pk-fit.bad{background:#F6DEDA;color:#9A2A2A}
 /* 12/25：什麼時候回家（拖拉板）。橫＝月份（上面 OGS 術後階段、總覽已排的開銷），直＝準備的幾條軌道，「接回家」那塊也能拖 */
 .hb-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px 4px}
 .hbd{display:grid;grid-template-columns:78px repeat(var(--n),minmax(92px,1fr));gap:3px;min-width:calc(80px + var(--n)*95px);font-size:12px}
@@ -911,9 +921,11 @@ async function rebuy(id){
 }
 
 /* ---------- 2026-11-15 規劃：到家準備、行事曆、照顧、預算、寄養 ---------- */
-const MORE_TABS=["prep","budget","foster","places","friends","lucky"];
+const MORE_TABS=["when","pick","prep","budget","foster","places","friends","lucky"];
 const MORE_TILES=[
-  {id:"prep",name:"到家準備",sub:"時間表、犬舍、跟爸媽說、要買的東西"},
+  {id:"when",name:"什麼時候回家",sub:"可以拖拉的時間線：準備的事、回家月份"},
+  {id:"pick",name:"挑狗",sub:"犬舍比較、小狗比較"},
+  {id:"prep",name:"到家準備",sub:"跟爸媽說、要買的東西"},
   {id:"budget",name:"預算",sub:"花費估算、急用金、記帳"},
   {id:"foster",name:"寄養",sub:"乾爸乾媽、交接說明、寄養包"},
   {id:"places",name:"地點",sub:"Lucky 去過的地方"},
@@ -1012,16 +1024,64 @@ function renderMore(){
 
 /* ---------- 到家準備 ---------- */
 const DEFAULT_BREEDERS=[{name:"亨佑犬舍（新北）",url:"https://hengyou.com.tw/pics-list-1.html",note:"有特定寵物業繁殖許可（新北市特寵業繁字第 A1070161 號）。網站一直強調「茶杯型」，要說清楚要正常體型、健康的。沒寫地址和健康保證，要直接問。"}];
-const ASK_BREEDER=["我想 3 月底到 4 月接小狗，那時候會有約克夏嗎？大概什麼時候出生？","可以先去犬舍參觀、看狗爸爸狗媽媽嗎？","狗爸媽成年體重大概多少？（兩隻都在 2～3 公斤之間最好）","接走時打過幾劑疫苗？有晶片和寵物登記嗎？","有沒有寫下來的健康保證？保證多久、包含哪些病？","價格大概多少？"];
+const ASK_BREEDER=["我想 6 月中接小狗（大約 4 月中出生），那時候會有約克夏嗎？","可以先去犬舍參觀、看狗爸爸狗媽媽嗎？","狗爸媽成年體重大概多少？（兩隻都在 2～3 公斤之間最好）","接走時打過幾劑疫苗？有晶片和寵物登記嗎？","有沒有寫下來的健康保證？保證多久、包含哪些病？","價格大概多少？"];
 const PARENT_POINTS=["我不在時 Lucky 待隔壁房間的外出區，晚上回我房間睡","柴犬和 Lucky 不會單獨碰面，我會顧好門","貓咪和 Lucky 先分開，等 Lucky 長大再慢慢認識","費用都由我自己負責","不能餵的食物（尤其葡萄、巧克力、骨頭）","想請你們當 Lucky 的乾爸乾媽，我出遠門時幫忙照顧"];
 const BUY_LIST=["圍欄（隔壁房間的外出區）","防水墊（我房間睡窩底下）","網格尿盆和尿墊","外出背包（騎機車要固定得住）","狗床或軟墊、Lucky 專用毯子","碗兩個（水、飯）","胸背帶和牽繩（不用項圈）","排梳、軟毛梳、指甲剪","寵物酵素清潔劑","可以咬的玩具、小型犬潔牙骨","自動餵食器（約 3,000 元，有鏡頭更安心）","空氣清淨機，活性碳濾網（3,000～6,000 元）","幼犬飼料（跟犬舍同一款）","寵物濕紙巾（無酒精、無香精）、狗用洗毛精","料理秤（秤飼料公克數）"];
-function renderPrep(){
-  const P=S.plan||{};const breeders=P.breeders&&P.breeders.length?P.breeders:DEFAULT_BREEDERS;
+function renderWhen(){let h=backMore();h+=sec("什麼時候回家",renderBoard()+'<div class="hint">已決定：買小狗、從小養；一定親自去犬舍看；前兩個月中午回家餵牠。我不在時待隔壁房間的外出區，我房間只放睡窩。</div>');
+  return h;}
+/* ---------- 12/25 挑狗：犬舍比較、小狗比較 ---------- */
+const BC=[["lic","合法許可（字號查過）"],["visit","可以去參觀環境"],["par","看得到狗爸狗媽"],["wt","狗爸媽都在 2～3 公斤"],["guar","有書面健康保證"],["vac","疫苗、晶片、登記"],["time","6 月中有 8 週大的小狗"]];
+const RF=[["tea","一直強調茶杯、越小越好"],["hide","不讓看環境或狗媽媽"],["rush","催你先付訂金"]];
+const PT=[["come","會主動靠近人"],["hold","抱起來不太掙扎"],["sound","聽到聲音不怕、很快恢復"],["touch","摸腳、摸耳朵可以接受"],["play","愛玩但不會一直咬"]];
+const HOME_DAY=()=>{const m=(S.plan&&S.plan.homeMonth)||"2027-06";return m==="2027-06"?"2027-06-18":m+"-15";};
+function addDays(d,n){const [y,m,dd]=d.split("-").map(Number);const t=new Date(y,m-1,dd+n);return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());}
+function dayDiff(a,b){const f=x=>{const [y,m,d]=x.split("-").map(Number);return Date.UTC(y,m-1,d);};return Math.round((f(b)-f(a))/864e5);}
+async function pkSave(patch){S.plan={...(S.plan||{}),...patch};render();await saveDoc("plan/state",patch);}
+function breederList(){const P=S.plan||{};return (P.breeders&&P.breeders.length?P.breeders:DEFAULT_BREEDERS).map(x=>({...x}));}
+function renderPick(){
+  const P=S.plan||{};const breeders=breederList(),pups=P.pups||[];
   let h=backMore();
-  h+=sec("什麼時候回家",renderBoard()+'<div class="hint">已決定：買小狗、從小養；一定親自去犬舍看；前兩個月中午回家餵牠。我不在時待隔壁房間的外出區，我房間只放睡窩。</div>');
-  h+=sec("候選犬舍",breeders.map((b,i)=>'<div class="item"><div class="grow"><h3>'+esc(b.name)+'</h3>'+(b.note?'<div class="small">'+esc(b.note)+'</div>':'')+'</div><div class="btn-row" style="flex-direction:column;align-items:flex-end">'+(/^https:\/\//.test(b.url||"")?'<a class="maplink" href="'+esc(b.url)+'" target="_blank" rel="noopener">網站</a>':'')+'<button class="link-btn small" data-breeder="'+i+'">編輯</button></div></div>').join(""),'<button class="link-btn" data-breeder="new">＋ 新增</button>');
+  h+=sec("犬舍比較",'<div class="pk-grid">'+breeders.map((b,i)=>{const c=b.chk||{},r=b.red||{};const ok=BC.filter(([k])=>c[k]).length,bad=RF.filter(([k])=>r[k]).length;
+    return '<div class="card pk"><div class="pk-h"><h3>'+esc(b.name)+'</h3><span class="pk-score'+(bad?' bad':ok>=5?' good':'')+'">'+ok+' / '+BC.length+(bad?'・⚠️ '+bad:'')+'</span></div>'+
+      (b.price||b.dist?'<div class="small muted">'+[b.price?'價格 '+esc(b.price):'',b.dist?'距離 '+esc(b.dist):''].filter(Boolean).join('・')+'</div>':'')+
+      '<div class="pk-chips">'+BC.map(([k,n])=>'<button class="pk-c'+(c[k]?' on':'')+'" data-bchk="'+i+'|'+k+'">'+(c[k]?'✓ ':'')+n+'</button>').join("")+'</div>'+
+      '<div class="pk-chips">'+RF.map(([k,n])=>'<button class="pk-c red'+(r[k]?' on':'')+'" data-bred="'+i+'|'+k+'">'+(r[k]?'⚠️ ':'')+n+'</button>').join("")+'</div>'+
+      (b.note?'<div class="small">'+esc(b.note)+'</div>':'')+
+      '<div class="btn-row">'+(/^https:\/\//.test(b.url||"")?'<a class="maplink" href="'+esc(b.url)+'" target="_blank" rel="noopener">網站</a>':'')+'<button class="link-btn small" data-breeder="'+i+'">編輯</button></div></div>';}).join("")+'</div>','<button class="link-btn" data-breeder="new">＋ 新增</button>');
+  const hd=HOME_DAY();
+  h+=sec("小狗比較",(pups.length?'<div class="pk-grid">'+pups.map((p,i)=>{const t=p.test||{};const sc=PT.filter(([k])=>t[k]).length;let fit="";
+      if(p.born){const ok8=addDays(p.born,56),d=dayDiff(ok8,hd);fit=d>=0?(d<=21?'<span class="pk-fit good">✓ '+fmtDate(ok8)+' 起可以接，對得上回家日</span>':'<span class="pk-fit">'+fmtDate(ok8)+' 起可以接，比回家日早 '+d+' 天</span>'):'<span class="pk-fit bad">'+fmtDate(ok8)+' 才滿 8 週，比回家日晚 '+(-d)+' 天</span>';}
+      return '<div class="card pk'+(p.fav?' fav':'')+'"><div class="pk-h"><h3>'+(p.fav?'⭐ ':'')+esc(p.label||"小狗 "+(i+1))+'</h3><span class="pk-score'+(sc>=4?' good':'')+'">'+sc+' / '+PT.length+'</span></div>'+
+        '<div class="small muted">'+[p.breeder?esc(p.breeder):'',p.sex?esc(p.sex):'',p.wt?esc(p.wt)+' kg':'',p.born?'生日 '+fmtDate(p.born):''].filter(Boolean).join('・')+'</div>'+fit+
+        '<div class="pk-chips">'+PT.map(([k,n])=>'<button class="pk-c'+(t[k]?' on':'')+'" data-ptest="'+i+'|'+k+'">'+(t[k]?'✓ ':'')+n+'</button>').join("")+'<button class="pk-c'+(p.knee?' on':'')+'" data-pknee="'+i+'">'+(p.knee?'✓ ':'')+'膝蓋請獸醫摸過</button></div>'+
+        (p.note?'<div class="small">'+esc(p.note)+'</div>':'')+
+        '<div class="btn-row"><button class="link-btn small" data-pfav="'+i+'">'+(p.fav?'取消最喜歡':'⭐ 最喜歡')+'</button><button class="link-btn small" data-pup="'+i+'">編輯</button></div></div>';}).join("")+'</div>':'<div class="card empty"><p>去犬舍看到喜歡的小狗，就按「＋ 新增」記一隻。現場小測試直接點按鈕打勾。</p></div>'),'<button class="link-btn" data-pup="new">＋ 新增</button>');
+  h+=sec("現場小測試怎麼做",'<div class="card guide">'+ul(["<b>會主動靠近人：</b>蹲下來不叫牠，看牠會不會自己走過來。","<b>抱起來不太掙扎：</b>輕輕抱起來 10 秒，掙扎一下就安靜是好的。","<b>聽到聲音：</b>拍一下手或掉一串鑰匙，嚇一跳但很快又來看你是好的；躲很久比較膽小。","<b>摸腳、摸耳朵：</b>以後要剪指甲、清耳朵，現在不抗拒會輕鬆很多。","<b>愛玩但不一直咬：</b>玩的時候會咬手是正常的，但叫一聲停得下來比較好帶。"])+'</div>');
   h+=sec("問犬舍的問題",'<div class="card">'+pcheck("askb",ASK_BREEDER)+'</div><div class="hint">可以直接用 LINE 問。現在先問、先參觀，真的要訂等過年後回診完再決定。</div>');
   h+=sec("挑狗要注意",'<div class="card guide">'+ul(["<b>要小型，但不要「越小越好」：</b>約克夏正常成犬 2～3 公斤。成犬不到 2 公斤的「茶杯」比較容易低血糖、骨折、肝臟出問題。","<b>找合法犬舍：</b>要有特定寵物業許可證，字號可以到農業部的寵物登記管理資訊網查。","<b>至少 8 週大才能離開母狗</b>，這是法律規定。","<b>看得到母狗和環境：</b>母狗健康、環境乾淨，小狗不怕人。","<b>檢查膝蓋：</b>約克夏常見膝蓋骨脫臼，可以請獸醫摸看看。","<b>要有書面保證：</b>疫苗紀錄、晶片登記、傳染病的健康保證期。"])+'</div>');
+  return h;}
+function openPup(i){
+  const P=S.plan||{};const list=(P.pups||[]).map(x=>({...x}));const isNew=i==="new";const p=isNew?{}:list[+i];
+  const br=breederList().map(b=>b.name);
+  const body='<div class="field"><label for="pLabel">小名或特徵</label><input id="pLabel" value="'+esc(p.label||"")+'" placeholder="例如：藍項圈男生"></div>'+
+   '<div class="field"><label for="pBr">犬舍</label><select id="pBr"><option value="">（沒選）</option>'+br.map(n=>'<option'+(n===p.breeder?' selected':'')+'>'+esc(n)+'</option>').join("")+'</select></div>'+
+   '<div class="two"><div class="field"><label for="pBorn">生日</label><input id="pBorn" type="date" value="'+esc(p.born||"")+'"></div><div class="field"><label for="pSex">性別</label><select id="pSex">'+["","男生","女生"].map(x=>'<option'+(x===(p.sex||"")?' selected':'')+'>'+x+'</option>').join("")+'</select></div></div>'+
+   '<div class="two"><div class="field"><label for="pWt">現在體重（kg）</label><input id="pWt" inputmode="decimal" value="'+esc(p.wt||"")+'"></div><div class="field"><label for="pPrice">價格</label><input id="pPrice" value="'+esc(p.price||"")+'"></div></div>'+
+   '<div class="field"><label for="pNote">筆記</label><textarea id="pNote" placeholder="個性、毛色、狗爸媽的樣子">'+esc(p.note||"")+'</textarea></div>'+
+   '<button class="primary" id="pSave">儲存</button>'+(isNew?'':'<button class="danger" id="pDel" data-label="刪除">刪除</button>');
+  openSheet(isNew?"新增一隻小狗":"編輯小狗",body,(sh)=>{
+    $("#pSave").onclick=()=>{const np={...p,label:$("#pLabel").value.trim(),breeder:$("#pBr").value,born:$("#pBorn").value,sex:$("#pSex").value,wt:$("#pWt").value.trim(),price:$("#pPrice").value.trim(),note:$("#pNote").value.trim()};if(isNew)list.push(np);else list[+i]=np;closeSheet();pkSave({pups:list});};
+    const del=sh.querySelector("#pDel");if(del)armDelete(del,()=>{list.splice(+i,1);closeSheet();pkSave({pups:list});});});}
+document.addEventListener("click",e=>{
+  let b;
+  if((b=e.target.closest("[data-bchk],[data-bred]"))){const red=b.hasAttribute("data-bred");const [i,k]=(red?b.dataset.bred:b.dataset.bchk).split("|");const L=breederList();const f=red?"red":"chk";L[+i][f]={...(L[+i][f]||{}),[k]:!(L[+i][f]||{})[k]};pkSave({breeders:L});return;}
+  if((b=e.target.closest("[data-ptest]"))){const [i,k]=b.dataset.ptest.split("|");const L=(S.plan.pups||[]).map(x=>({...x}));L[+i].test={...(L[+i].test||{}),[k]:!(L[+i].test||{})[k]};pkSave({pups:L});return;}
+  if((b=e.target.closest("[data-pknee]"))){const L=(S.plan.pups||[]).map(x=>({...x}));const i=+b.dataset.pknee;L[i].knee=!L[i].knee;pkSave({pups:L});return;}
+  if((b=e.target.closest("[data-pfav]"))){const L=(S.plan.pups||[]).map(x=>({...x}));const i=+b.dataset.pfav;L[i].fav=!L[i].fav;pkSave({pups:L});return;}
+  if((b=e.target.closest("[data-pup]"))){openPup(b.dataset.pup);return;}
+});
+function renderPrep(){
+  let h=backMore();
   h+=sec("跟爸媽說",'<div class="card guide">'+ul(["<b>先找家裡比較可能支持你的人</b>，讓爸爸知道不是你一個人的主意。","<b>當面、慢慢說、說短一點。</b>準備一張紙寫上重點給他看，比較不會聽錯。","<b>說成「我已經想好了」，不要問「可不可以」。</b>把安排說給他聽，讓他知道不會打亂他的生活。","<b>挑時間：</b>不要在手術前，等恢復、氣氛好的時候。","<b>他當場發脾氣就先不吵</b>，說「我再想想」，過幾天再提。不要偷偷先把狗帶回家。"])+'</div>'+
     '<div class="lbl small muted">要說到的重點</div><div class="card">'+pcheck("parents",PARENT_POINTS)+'</div>'+
     '<div class="hint">爸媽也是 Lucky 的乾爸乾媽，詳細在「寄養」。心裡也先想好：如果爸爸很強烈反對，你能接受等多久？</div>');
@@ -1033,10 +1093,11 @@ function openBreeder(i){
   const isNew=i==="new";const b=isNew?{name:"",url:"",note:""}:list[+i];
   const body='<div class="field"><label for="bName">名稱</label><input id="bName" value="'+esc(b.name)+'"></div>'+
     '<div class="field"><label for="bUrl">網站或社群連結</label><input id="bUrl" value="'+esc(b.url||"")+'" placeholder="https://"></div>'+
-    '<div class="field"><label for="bNote">筆記</label><textarea id="bNote" placeholder="價格、體型、參觀心得">'+esc(b.note||"")+'</textarea></div>'+
+    '<div class="two"><div class="field"><label for="bPrice">價格</label><input id="bPrice" value="'+esc(b.price||"")+'"></div><div class="field"><label for="bDist">距離</label><input id="bDist" value="'+esc(b.dist||"")+'" placeholder="例如：騎車 1 小時"></div></div>'+
+    '<div class="field"><label for="bNote">筆記</label><textarea id="bNote" placeholder="體型、參觀心得">'+esc(b.note||"")+'</textarea></div>'+
     '<button class="primary" id="bSave">儲存</button>'+(isNew?'':'<button class="danger" id="bDel" data-label="刪除">刪除</button>');
   openSheet(isNew?"新增犬舍":"編輯犬舍",body,(sh)=>{
-    $("#bSave").onclick=async()=>{const nb={name:$("#bName").value.trim(),url:$("#bUrl").value.trim(),note:$("#bNote").value.trim()};if(!nb.name){toast("請填名稱");return;}if(isNew)list.push(nb);else list[+i]=nb;if(await saveDoc("plan/state",{breeders:list})){closeSheet();toast("已儲存");}};
+    $("#bSave").onclick=async()=>{const nb={...b,name:$("#bName").value.trim(),url:$("#bUrl").value.trim(),price:$("#bPrice").value.trim(),dist:$("#bDist").value.trim(),note:$("#bNote").value.trim()};if(!nb.name){toast("請填名稱");return;}if(isNew)list.push(nb);else list[+i]=nb;if(await saveDoc("plan/state",{breeders:list})){closeSheet();toast("已儲存");}};
     const del=sh.querySelector("#bDel");if(del)armDelete(del,async()=>{list.splice(+i,1);if(await saveDoc("plan/state",{breeders:list})){closeSheet();toast("已刪除");}});
   });
 }
@@ -1342,7 +1403,7 @@ function render(){
   else if(S.sync==="offline")st.innerHTML='<div class="notice">目前沒有連上 OneDrive，新的文字紀錄會先存在這支手機，連上網路後自動同步。照片和影片要連線才能上傳。</div>';
   else st.innerHTML="";
   const m=$("#main");
-  const R={diary:renderDiary,cal:renderCal,care:renderCare,train:renderTrain,more:renderMore,prep:renderPrep,budget:renderBudget,foster:renderFoster,places:renderPlaces,friends:renderFriends,lucky:renderLucky};
+  const R={when:renderWhen,pick:renderPick,diary:renderDiary,cal:renderCal,care:renderCare,train:renderTrain,more:renderMore,prep:renderPrep,budget:renderBudget,foster:renderFoster,places:renderPlaces,friends:renderFriends,lucky:renderLucky};
   m.innerHTML=(R[S.tab]||renderDiary)();
   const navTab=MORE_TABS.includes(S.tab)?"more":S.tab;
   document.querySelectorAll(".nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===navTab?"page":"false"));
@@ -1692,6 +1753,7 @@ async function clearExamples(btn){
 }
 
 /* ---------- events ---------- */
+if(/^#(when|pick|budget|prep)$/.test(location.hash))S.tab=location.hash.slice(1);
 document.querySelector(".nav").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(!b)return;S.tab=b.dataset.tab;render();window.scrollTo(0,0);});
 $("#cloud").onclick=()=>{if(S.auth!=="in"){login(false);return;}S.tab="lucky";render();setTimeout(()=>{const h=[...document.querySelectorAll("#main h2")].find(x=>x.textContent==="帳號");h&&h.scrollIntoView({behavior:"smooth"});},50);};
 if(window.top!==window.self){const b=$("#backO");b&&(b.style.visibility="hidden");}
